@@ -61,22 +61,17 @@ public static class UploadCore
                 .ForContext("CertificateSerialNumber", certificateSerialNumber);
 
             // 2. Проверка доступа. Имя сервиса берём из контекста.
-            if (!UploadDbUtils.CheckAccess(certificateSerialNumber, remoteAddress, "ru", ctx.ServiceName, ref accessParameters))
+            bool hasAccess = UploadDbUtils.CheckAccess(certificateSerialNumber, remoteAddress, "ru", ctx.ServiceName, ref accessParameters);
+            var access = accessParameters.DocumentElement;
+            clientId = access?.GetAttribute("legal-person-id");
+            log = AppLogger.WithAccessIds(log, clientId, access?.GetAttribute("user-id"));
+            if (!hasAccess)
             {
                 log.Warning("Доступ запрещен");
                 context.Response.StatusCode = 401;
                 context.Response.ContentType = "text/plain";
                 context.Response.Write("Доступ запрещен");
                 break;
-            }
-            else
-            {
-                try
-                {
-                    clientId = accessParameters.DocumentElement.GetAttribute("legal-person-id");
-                    log = log.ForContext("ClientId", clientId);
-                }
-                catch { }
             }
 
             //

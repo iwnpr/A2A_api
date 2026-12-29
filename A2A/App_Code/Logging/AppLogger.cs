@@ -42,6 +42,17 @@ public static class AppLogger
         return Logger.ForContext("Method", methodName);
     }
 
+    public static ILogger WithAccessIds(ILogger log, string clientId, string userId)
+    {
+        if (!string.IsNullOrWhiteSpace(clientId))
+            log = log.ForContext("ClientId", clientId);
+
+        if (!string.IsNullOrWhiteSpace(userId))
+            log = log.ForContext("UserId", userId);
+
+        return log;
+    }
+
     private static ILogger CreateLogger()
     {
         var configuredDirectory = ConfigurationManager.AppSettings["log-directory"];

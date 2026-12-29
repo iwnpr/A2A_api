@@ -86,7 +86,8 @@ public class RequestHandler : IHttpAsyncHandler
 
         RequestXmlDocument request = new RequestXmlDocument(context.Server.MapPath("."));
         request.LoadWithValidation(context);
-        log = log.ForContext("UserId", request.UserId);
+        // request.UserId содержит legalPersonId из сертификата.
+        log = AppLogger.WithAccessIds(log, request.UserId, null);
         
         if (request.encoding != null)
         {
@@ -163,6 +164,9 @@ public class RequestHandler : IHttpAsyncHandler
                 getServicesTimer.Stop();
                 authorizationTime = getServicesTimer.ElapsedMilliseconds;
 
+                var access = services.DocumentElement;
+                if (access.Name == "access-parameters")
+                    log = AppLogger.WithAccessIds(log, access.GetAttribute("legal-person-id"), access.GetAttribute("user-id"));
                 logId = services.DocumentElement.GetAttribute("log-id");
                 dispatcher.resultXmlText += @"<log-id>" + logId + @"</log-id>";
                 dispatcher.resultXmlText += dispatcher.request.DocumentElement.OuterXml;
