@@ -64,7 +64,11 @@ public static class UploadCore
             bool hasAccess = UploadDbUtils.CheckAccess(certificateSerialNumber, remoteAddress, "ru", ctx.ServiceName, ref accessParameters);
             var access = accessParameters.DocumentElement;
             clientId = access?.GetAttribute("legal-person-id");
-            log = AppLogger.WithAccessIds(log, clientId, access?.GetAttribute("user-id"));
+            // При отказе источник должен находиться по обоим полям лога.
+            var userId = access?.GetAttribute("user-id");
+            if (!hasAccess && !string.IsNullOrWhiteSpace(clientId))
+                userId = clientId;
+            log = AppLogger.WithAccessIds(log, clientId, userId);
             if (!hasAccess)
             {
                 log.Warning("Доступ запрещен");
